@@ -32,8 +32,9 @@
 #'   `"both"`.
 #' @param hidden_units An integer vector for the number of units in optional
 #'   hidden layers between the transformer backbone and the output head.
-#'   When `NULL` (the default), no hidden layers are added and the pooled
-#'   transformer output is projected directly to the output.
+#'   The default is a single layer of 1000 units, which matches the SAINT
+#'   reference implementation. When `NULL`, no hidden layers are added and
+#'   the `[cls]` token embedding is projected directly to the output.
 #' @param hidden_activations A character vector of activation functions for the
 #'   hidden layers. Must be the same length as `hidden_units` or a single value
 #'   that will be recycled. See [brulee_activations()] for options.
@@ -42,14 +43,6 @@
 #' @param dropout_last A number in `[0, 1)` for the dropout rate applied
 #'   between the last hidden layer and the output head. Only has effect when
 #'   `hidden_units` is not `NULL`. Default is 0 (no dropout).
-#' @param target_token A logical value. When `TRUE` (the default), a
-#'   learnable target token (`[CLS]` in the SAINT paper) is prepended to
-#'   each sample's feature sequence and only its final-layer embedding is
-#'   fed to the head. This matches the architecture described in the SAINT
-#'   paper (Section 3 and Figure 1); see the **Target Token Pooling**
-#'   section in **Details**. When `FALSE`, the head instead consumes the
-#'   concatenation of every feature token, which matches the SAINT
-#'   reference implementation at <https://github.com/somepago/saint>.
 #' @details
 #'
 #' ## Architecture
@@ -60,16 +53,15 @@
 #'    embedding tables. Continuous features are passed through per-feature MLPs
 #'    (1 -> 100 -> `num_embedding`). These initial embeddings are per-feature;
 #'    there is a distinct embedding MLP for each predictor. Also, see the
-#'    "Target Token Pooling" section below.
+#'    "`[cls]` Token Pooling" section below.
 #' 2. **Transformer backbone**: A stack of `num_attn_blocks` transformer layers.
 #'    Each layer contains multi-head self-attention followed by a feed-forward
 #'    network with GeGLU activation. For `attention_type = "both"`, each block
 #'    alternates between column attention (across features) and row attention
 #'    (across samples within the batch).
-#' 3. **Output head**: Pools the transformer output (either the target
-#'    token's embedding or the flattened concatenation of all feature
-#'    embeddings, controlled by `target_token`) and projects it through
-#'    optional hidden layers to the output dimension.
+#' 3. **Output head**: Takes the `[cls]` token's embedding from the transformer
+#'    output and projects it through optional hidden layers to the output
+#'    dimension.
 #'
 #' There is a `summary()` methods that can provide details of the architecture
 #' for a specific model fit.
@@ -87,37 +79,35 @@
 #' - **Both** (`"both"`): Alternates between column and row attention in each
 #'   transformer block. This is the full SAINT model.
 #'
-#' ## Target Token Pooling
+#' ## `[cls]` Token Pooling
 #'
-#' Borrowing from BERT, SAINT prepends a learnable target token (the
-#' paper calls it `[CLS]`) to each sample's feature sequence before the
-#' transformer. With embeddings `E(x_i^{(1)}), ..., E(x_i^{(n)})` for the
-#' `n` predictors of sample `i`, the input sequence becomes
+#' Borrowing from BERT, SAINT prepends a learnable `[cls]` token to each
+#' sample's feature sequence before the transformer. With embeddings
+#' `E(x_i^{(1)}), ..., E(x_i^{(n)})` for the `n` predictors of sample `i`, the
+#' input sequence becomes
 #'
-#' `[target, E(x_i^{(1)}), E(x_i^{(2)}), ..., E(x_i^{(n)})]`
+#' `[[cls], E(x_i^{(1)}), E(x_i^{(2)}), ..., E(x_i^{(n)})]`
 #'
-#' giving `n + 1` tokens of dimension `num_embedding`. The target token has
+#' giving `n + 1` tokens of dimension `num_embedding`. The `[cls]` token has
 #' no input value; it is a free parameter of the model that is trained
 #' alongside the rest of the network. Column attention lets every feature
-#' token attend to the target and vice versa, so the target slot accumulates
+#' token attend to the `[cls]` token and vice versa, so its slot accumulates
 #' a contextual summary of the sample. When `attention_type` is `"row"` or
 #' `"both"`, inter-sample attention sees the full `n + 1` token sequence per
-#' sample, so the target slot also exchanges information across samples in
+#' sample, so the `[cls]` slot also exchanges information across samples in
 #' the batch.
 #'
 #' After the transformer backbone, the head reads _only_ the final-layer
-#' embedding of the target token (the first position) and feeds it through
+#' embedding of the `[cls]` token (the first position) and feeds it through
 #' the optional `hidden_units` MLP and the output layer. This is what the
 #' paper describes in Figure 1: "We take the contextual embeddings from
 #' SAINT and pass only the embedding correspond to the CLS token through an
 #' MLP to obtain the final prediction."
 #'
-#' With `target_token = FALSE`, no target token is added and the head
-#' instead consumes the concatenation of all `n` feature tokens. That
-#' option is provided because the SAINT reference Python implementation
-#' (<https://github.com/somepago/saint>) departs from the paper and uses
-#' flatten-pooling; it is kept available for compatibility with that code
-#' path and for users who want the original brulee behavior.
+#' The SAINT reference Python implementation does the same: it adds a constant
+#' categorical column whose embedding acts as the token and passes only that
+#' position to an MLP with a single hidden layer of 1000 ReLU units. The
+#' defaults for `hidden_units` and `hidden_activations` reproduce that head.
 #'
 #' ## Row Attention at Prediction Time
 #'
@@ -163,6 +153,9 @@
 #' Goldstein, T. (2021). SAINT: Improved Neural Networks for Tabular Data
 #' via Row Attention and Contrastive Pre-Training. arXiv preprint
 #' arXiv:2106.01342.
+#'
+#' \url{https://github.com/somepago/saint}
+#'
 #'
 #' @seealso [predict.brulee_saint()], [autoplot.brulee_saint()]
 #'
@@ -259,7 +252,7 @@ brulee_saint.data.frame <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -275,7 +268,6 @@ brulee_saint.data.frame <- function(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 ) {
   processed <- hardhat::mold(x, y)
@@ -307,7 +299,6 @@ brulee_saint.data.frame <- function(
     grad_norm_clip = grad_norm_clip,
     verbose = verbose,
     device = device,
-    target_token = target_token,
     ...
   )
 }
@@ -328,7 +319,7 @@ brulee_saint.matrix <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -344,7 +335,6 @@ brulee_saint.matrix <- function(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 ) {
   processed <- hardhat::mold(x, y)
@@ -376,7 +366,6 @@ brulee_saint.matrix <- function(
     grad_norm_clip = grad_norm_clip,
     verbose = verbose,
     device = device,
-    target_token = target_token,
     ...
   )
 }
@@ -397,7 +386,7 @@ brulee_saint.formula <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -413,7 +402,6 @@ brulee_saint.formula <- function(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 ) {
   processed <- hardhat::mold(
@@ -449,7 +437,6 @@ brulee_saint.formula <- function(
     grad_norm_clip = grad_norm_clip,
     verbose = verbose,
     device = device,
-    target_token = target_token,
     ...
   )
 }
@@ -470,7 +457,7 @@ brulee_saint.recipe <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -486,7 +473,6 @@ brulee_saint.recipe <- function(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 ) {
   processed <- hardhat::mold(x, data)
@@ -518,7 +504,6 @@ brulee_saint.recipe <- function(
     grad_norm_clip = grad_norm_clip,
     verbose = verbose,
     device = device,
-    target_token = target_token,
     ...
   )
 }
@@ -553,13 +538,23 @@ brulee_saint_bridge <- function(
   grad_norm_clip,
   verbose,
   device,
-  target_token,
   ...,
   call = rlang::caller_env()
 ) {
   if (!torch::torch_is_installed()) {
     cli::cli_abort(
       "The torch backend has not been installed; use {.run torch::install_torch()}.",
+      call = call
+    )
+  }
+
+  # Without this, a removed argument would be silently absorbed by `...`.
+  if ("target_token" %in% names(list(...))) {
+    cli::cli_abort(
+      c(
+        "The {.arg target_token} argument was removed.",
+        "i" = "The model always pools on the {.code [cls]} token."
+      ),
       call = call
     )
   }
@@ -573,7 +568,6 @@ brulee_saint_bridge <- function(
     num_attn_blocks = num_attn_blocks,
     dropout_attn = dropout_attn,
     dropout_hidden = dropout_hidden,
-    target_token = target_token,
     grad_value_clip = grad_value_clip,
     grad_norm_clip = grad_norm_clip,
     call = call
@@ -670,7 +664,6 @@ brulee_saint_bridge <- function(
     grad_norm_clip = grad_norm_clip,
     verbose = verbose,
     device = device,
-    target_token = saint_validated$target_token,
     ...
   )
 
@@ -698,7 +691,6 @@ validate_saint_args <- function(
   num_attn_blocks,
   dropout_attn,
   dropout_hidden,
-  target_token,
   grad_value_clip,
   grad_norm_clip,
   call = rlang::caller_env()
@@ -725,9 +717,6 @@ validate_saint_args <- function(
       call = call
     )
   }
-
-  check_bool(target_token, call = call)
-
   check_double(dropout_attn, single = TRUE, 0, call = call)
   if (dropout_attn >= 1) {
     cli::cli_abort("{.arg dropout_attn} must be less than 1.", call = call)
@@ -762,7 +751,6 @@ validate_saint_args <- function(
     num_attn_blocks = num_attn_blocks,
     dropout_attn = dropout_attn,
     dropout_hidden = dropout_hidden,
-    target_token = target_token,
     grad_value_clip = grad_value_clip,
     grad_norm_clip = grad_norm_clip
   )
@@ -864,7 +852,6 @@ saint_fit_imp <- function(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = "cpu",
-  target_token = TRUE,
   ...
 ) {
   start_seed <- sample.int(10^5, 1)
@@ -984,8 +971,7 @@ saint_fit_imp <- function(
     dropout_last = dropout_last,
     hidden_units = hidden_units,
     hidden_activations = hidden_activations,
-    y_dim = y_dim,
-    target_token = target_token
+    y_dim = y_dim
   )
   model$to(device = device)
 
@@ -1107,7 +1093,6 @@ saint_fit_imp <- function(
         grad_value_clip = grad_value_clip,
         grad_norm_clip = grad_norm_clip,
         sched = rate_schedule,
-        target_token = target_token,
         sched_opt = list(...)
       )
     )
@@ -1565,13 +1550,11 @@ saint_embedding_module <- torch::nn_module(
   initialize = function(
     pred_lvls,
     n_continuous,
-    num_embedding,
-    target_token = FALSE
+    num_embedding
   ) {
     self$n_cat <- length(pred_lvls)
     self$n_cont <- n_continuous
     self$num_embedding <- num_embedding
-    self$target_token <- isTRUE(target_token)
 
     if (self$n_cat > 0) {
       self$cat_embeddings <- torch::nn_module_list(lapply(
@@ -1598,11 +1581,9 @@ saint_embedding_module <- torch::nn_module(
       ))
     }
 
-    if (self$target_token) {
-      self$target_token_weight <- torch::nn_parameter(
-        torch::torch_randn(1L, 1L, num_embedding)
-      )
-    }
+    self$target_token_weight <- torch::nn_parameter(
+      torch::torch_randn(1L, 1L, num_embedding)
+    )
   },
   forward = function(x_cat = NULL, x_cont = NULL) {
     parts <- list()
@@ -1625,13 +1606,9 @@ saint_embedding_module <- torch::nn_module(
 
     feats <- torch::torch_cat(parts, dim = 2L)
 
-    if (self$target_token) {
-      batch <- feats$shape[1]
-      tgt <- self$target_token_weight$expand(c(batch, 1L, self$num_embedding))
-      feats <- torch::torch_cat(list(tgt, feats), dim = 2L)
-    }
-
-    feats
+    batch <- feats$shape[1]
+    tgt <- self$target_token_weight$expand(c(batch, 1L, self$num_embedding))
+    torch::torch_cat(list(tgt, feats), dim = 2L)
   }
 )
 
@@ -1649,20 +1626,18 @@ saint_module <- torch::nn_module(
     dropout_last,
     hidden_units,
     hidden_activations,
-    y_dim,
-    target_token = FALSE
+    y_dim
   ) {
     num_features <- length(pred_lvls) + n_continuous
     self$num_features <- num_features
     self$num_embedding <- num_embedding
-    self$target_token <- isTRUE(target_token)
-    seq_len <- num_features + as.integer(self$target_token)
+    # The learnable [cls] token adds one position to each sequence.
+    seq_len <- num_features + 1L
 
     self$embedding <- saint_embedding_module(
       pred_lvls = pred_lvls,
       n_continuous = n_continuous,
-      num_embedding = num_embedding,
-      target_token = self$target_token
+      num_embedding = num_embedding
     )
 
     if (attention_type == "column") {
@@ -1687,11 +1662,7 @@ saint_module <- torch::nn_module(
       )
     }
 
-    if (self$target_token) {
-      head_input_dim <- num_embedding
-    } else {
-      head_input_dim <- seq_len * num_embedding
-    }
+    head_input_dim <- num_embedding
 
     if (!is.null(hidden_units)) {
       hidden_layers <- list()
@@ -1725,11 +1696,7 @@ saint_module <- torch::nn_module(
     embeds <- self$embedding(x_cat, x_cont)
     h <- self$backbone(embeds)
 
-    if (self$target_token) {
-      h_pooled <- h[, 1L, ]
-    } else {
-      h_pooled <- h$reshape(c(h$shape[1], -1L))
-    }
+    h_pooled <- h[, 1L, ]
 
     if (!is.null(self$hidden)) {
       h_pooled <- self$hidden(h_pooled)

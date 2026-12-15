@@ -1,5 +1,11 @@
 # brulee (development version)
 
+## Breaking Changes
+
+* The `target_token` argument of `brulee_saint()` was removed. The model now always prepends the learnable `[cls]` token and passes only its embedding to the output head, as the SAINT paper and its reference implementation do. Passing `target_token` is now an error.
+
+* The default for `hidden_units` in `brulee_saint()` changed from 5 to 1000, which matches the output head of the SAINT reference implementation.
+
 # brulee 1.3.0
 
 * `brulee_tab_pfn()` makes the TabPFN tabular foundation models (versions 3, 3.5, and 3.5-fast) available, running them in R torch without Python. The model weights are released by Prior Labs under non-commercial licenses: `?brulee_tab_pfn` explains the one-time setup, `tab_pfn_download_weights()` downloads them, `tab_pfn_weights_available()` checks for them, `tab_pfn_clear_cache()` removes them, and `tab_pfn_versions()` lists the supported versions. Weights already downloaded by the Python `tabpfn` package are reused.

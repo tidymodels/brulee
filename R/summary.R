@@ -248,16 +248,24 @@ summary.brulee_auto_int <- function(object, ...) {
   cat("\n")
 
   # --- Self-attention backbone ---
+  block_suffix <- ""
+  if (num_attn_blocks > 1) {
+    block_suffix <- "s"
+  }
+  head_suffix <- ""
+  if (num_attn_heads > 1) {
+    head_suffix <- "s"
+  }
   cat(
     cli::style_bold("Self-attention backbone"),
     " (",
     num_attn_blocks,
     " block",
-    if (num_attn_blocks > 1) "s",
+    block_suffix,
     ", ",
     num_attn_heads,
     " head",
-    if (num_attn_heads > 1) "s",
+    head_suffix,
     ")\n",
     sep = ""
   )
@@ -351,7 +359,6 @@ summary.brulee_saint <- function(object, ...) {
   num_attn_heads <- object$parameters$num_attn_heads
   num_attn_blocks <- object$parameters$num_attn_blocks
   attention_type <- object$parameters$attention_type
-  target_token <- isTRUE(object$parameters$target_token)
 
   total <- 0L
   cat(cli::style_bold("SAINT architecture"), "\n", sep = "")
@@ -370,8 +377,6 @@ summary.brulee_saint <- function(object, ...) {
     attention_type,
     " | embedding dim: ",
     num_embedding,
-    " | target token: ",
-    target_token,
     "\n\n",
     sep = ""
   )
@@ -389,11 +394,12 @@ summary.brulee_saint <- function(object, ...) {
   cat(cli::style_bold("Embedding layer"), "\n", sep = "")
   emb <- module$embedding
 
-  if (isTRUE(emb$target_token)) {
+  # Fits from brulee <= 1.3.0 could omit the [cls] token.
+  if (!is.null(emb$target_token_weight)) {
     n_par_target <- as.integer(prod(emb$target_token_weight$shape))
     total <- total + n_par_target
     cat(fmt_row(
-      paste0("Target token (1 x ", num_embedding, ")"),
+      paste0("[cls] token (1 x ", num_embedding, ")"),
       n_par_target
     ))
   }
@@ -435,12 +441,16 @@ summary.brulee_saint <- function(object, ...) {
     row = "row attention",
     both = "column + row attention"
   )
+  block_suffix <- ""
+  if (num_attn_blocks > 1) {
+    block_suffix <- "s"
+  }
   cat(
     cli::style_bold("Transformer backbone"),
     " (",
     num_attn_blocks,
     " block",
-    if (num_attn_blocks > 1) "s",
+    block_suffix,
     ", ",
     type_label,
     ")\n",
