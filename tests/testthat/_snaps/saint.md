@@ -1,3 +1,19 @@
+# saint attention_type validation
+
+    Code
+      brulee_saint(y ~ ., data = df, attention_type = "invalid")
+    Condition
+      Error in `brulee_saint()`:
+      ! `attention_type` should be one of: "column", "row", and "both".
+
+# saint default method errors on unsupported types
+
+    Code
+      brulee_saint(list(a = 1))
+    Condition
+      Error:
+      ! `brulee_saint()` is not defined for a 'list'.
+
 # saint gradient clipping argument validation
 
     Code
@@ -18,12 +34,13 @@
 
     Early stopping occurred at epoch 1 due to numerical overflow of the loss function.
 
-# saint target_token argument is validated
+# saint errors for the removed target_token argument
 
     Code
-      brulee_saint(y ~ ., data = single_series, epochs = 2, target_token = "nope",
+      brulee_saint(y ~ ., data = single_series, epochs = 2, target_token = FALSE,
       verbose = FALSE, device = "cpu")
     Condition
       Error in `brulee_saint()`:
-      ! `target_token` must be `TRUE` or `FALSE`, not the string "nope".
+      ! The `target_token` argument was removed.
+      i The model always pools on the `[cls]` token.
 

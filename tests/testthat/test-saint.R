@@ -142,8 +142,8 @@ test_that("saint binary classification", {
 
   pred_prob <- predict(fit, df, type = "prob")
   expect_equal(nrow(pred_prob), n)
-  expect_true(all(c(".pred_a", ".pred_b") %in% names(pred_prob)))
-  expect_true(all(pred_prob$.pred_a >= 0 & pred_prob$.pred_a <= 1))
+  expect_named(pred_prob, c(".pred_a", ".pred_b"))
+  expect_all_true(pred_prob$.pred_a >= 0 & pred_prob$.pred_a <= 1)
 })
 
 test_that("saint multiclass classification", {
@@ -175,7 +175,7 @@ test_that("saint multiclass classification", {
   pred_prob <- predict(fit, df, type = "prob")
   expect_equal(ncol(pred_prob), 3)
   row_sums <- rowSums(as.matrix(pred_prob))
-  expect_true(all(abs(row_sums - 1) < 1e-5))
+  expect_all_true(abs(row_sums - 1) < 1e-5)
 })
 
 # ------------------------------------------------------------------------------
@@ -460,9 +460,9 @@ test_that("saint attention_type validation", {
   df <- data.frame(x1 = rnorm(n), x2 = rnorm(n))
   df$y <- df$x1 + rnorm(n, sd = 0.1)
 
-  expect_error(
-    brulee_saint(y ~ ., data = df, attention_type = "invalid"),
-    "attention_type"
+  expect_snapshot(
+    error = TRUE,
+    brulee_saint(y ~ ., data = df, attention_type = "invalid")
   )
 })
 
@@ -470,10 +470,7 @@ test_that("saint default method errors on unsupported types", {
   skip_on_cran()
   skip_if_not_installed("torch")
 
-  expect_error(
-    brulee_saint(list(a = 1)),
-    "not defined"
-  )
+  expect_snapshot(error = TRUE, brulee_saint(list(a = 1)))
 })
 
 test_that("saint gradient clipping argument validation", {
@@ -666,42 +663,9 @@ test_that("saint autoplot works", {
 })
 
 # ------------------------------------------------------------------------------
-# Target token (CLS) pooling tests
+# [cls] token pooling tests
 
-test_that("saint target_token=FALSE fits and predicts (column attention)", {
-  skip_on_cran()
-  skip_if_not_installed("torch")
-
-  set.seed(1)
-  n <- 80
-  parabolic <- data.frame(
-    x1 = rnorm(n),
-    x2 = rnorm(n),
-    x3 = rnorm(n)
-  )
-  parabolic$y <- parabolic$x1 + 2 * parabolic$x2 + rnorm(n, sd = 0.2)
-
-  set.seed(1)
-  torch::torch_manual_seed(1)
-  fit <- brulee_saint(
-    y ~ .,
-    data = parabolic,
-    epochs = 5,
-    attention_type = "column",
-    target_token = FALSE,
-    verbose = FALSE,
-    device = "cpu"
-  )
-
-  expect_s3_class(fit, "brulee_saint")
-  expect_false(fit$parameters$target_token)
-
-  pred <- predict(fit, parabolic)
-  expect_equal(nrow(pred), n)
-  expect_true(all(is.finite(pred$.pred)))
-})
-
-test_that("saint target_token=TRUE (default) works with row+column attention", {
+test_that("saint [cls] token works with row+column attention", {
   skip_on_cran()
   skip_if_not_installed("torch")
 
@@ -729,15 +693,16 @@ test_that("saint target_token=TRUE (default) works with row+column attention", {
   )
 
   expect_s3_class(fit, "brulee_saint")
-  expect_true(fit$parameters$target_token)
+  module <- revive_model(fit$model_obj)
+  expect_equal(module$embedding$target_token_weight$shape, c(1L, 1L, 32L))
 
   pred_prob <- predict(fit, parabolic, type = "prob")
   expect_equal(nrow(pred_prob), n)
   row_sums <- rowSums(as.matrix(pred_prob))
-  expect_true(all(abs(row_sums - 1) < 1e-5))
+  expect_all_true(abs(row_sums - 1) < 1e-5)
 })
 
-test_that("saint target_token argument is validated", {
+test_that("saint errors for the removed target_token argument", {
   skip_on_cran()
   skip_if_not_installed("torch")
 
@@ -752,7 +717,7 @@ test_that("saint target_token argument is validated", {
       y ~ .,
       data = single_series,
       epochs = 2,
-      target_token = "nope",
+      target_token = FALSE,
       verbose = FALSE,
       device = "cpu"
     )

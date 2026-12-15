@@ -25,7 +25,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -41,7 +41,6 @@ brulee_saint(x, ...)
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 
@@ -57,7 +56,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -73,7 +72,6 @@ brulee_saint(x, ...)
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 
@@ -89,7 +87,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -105,7 +103,6 @@ brulee_saint(x, ...)
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 
@@ -121,7 +118,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -137,7 +134,6 @@ brulee_saint(x, ...)
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 }
@@ -207,8 +203,9 @@ own. This is only relevant when \code{attention_type} is \code{"row"} or
 
 \item{hidden_units}{An integer vector for the number of units in optional
 hidden layers between the transformer backbone and the output head.
-When \code{NULL} (the default), no hidden layers are added and the pooled
-transformer output is projected directly to the output.}
+The default is a single layer of 1000 units, which matches the SAINT
+reference implementation. When \code{NULL}, no hidden layers are added and
+the \verb{[cls]} token embedding is projected directly to the output.}
 
 \item{hidden_activations}{A character vector of activation functions for the
 hidden layers. Must be the same length as \code{hidden_units} or a single value
@@ -270,15 +267,6 @@ value. This can be helpful if training stops early with the message that
 \code{"cpu"} or \code{"cuda"} for GPU). If \code{NULL}, the function will use the GPU if
 available, otherwise CPU. See \link{training_efficiency}.}
 
-\item{target_token}{A logical value. When \code{TRUE} (the default), a
-learnable target token (\verb{[CLS]} in the SAINT paper) is prepended to
-each sample's feature sequence and only its final-layer embedding is
-fed to the head. This matches the architecture described in the SAINT
-paper (Section 3 and Figure 1); see the \strong{Target Token Pooling}
-section in \strong{Details}. When \code{FALSE}, the head instead consumes the
-concatenation of every feature token, which matches the SAINT
-reference implementation at \url{https://github.com/somepago/saint}.}
-
 \item{formula}{A formula specifying the outcome term(s) on the left-hand side,
 and the predictor term(s) on the right-hand side.}
 
@@ -323,16 +311,15 @@ The SAINT architecture has three stages:
 embedding tables. Continuous features are passed through per-feature MLPs
 (1 -> 100 -> \code{num_embedding}). These initial embeddings are per-feature;
 there is a distinct embedding MLP for each predictor. Also, see the
-"Target Token Pooling" section below.
+"\verb{[cls]} Token Pooling" section below.
 \item \strong{Transformer backbone}: A stack of \code{num_attn_blocks} transformer layers.
 Each layer contains multi-head self-attention followed by a feed-forward
 network with GeGLU activation. For \code{attention_type = "both"}, each block
 alternates between column attention (across features) and row attention
 (across samples within the batch).
-\item \strong{Output head}: Pools the transformer output (either the target
-token's embedding or the flattened concatenation of all feature
-embeddings, controlled by \code{target_token}) and projects it through
-optional hidden layers to the output dimension.
+\item \strong{Output head}: Takes the \verb{[cls]} token's embedding from the transformer
+output and projects it through optional hidden layers to the output
+dimension.
 }
 
 There is a \code{summary()} methods that can provide details of the architecture
@@ -354,37 +341,35 @@ transformer block. This is the full SAINT model.
 }
 }
 
-\subsection{Target Token Pooling}{
+\subsection{\verb{[cls]} Token Pooling}{
 
-Borrowing from BERT, SAINT prepends a learnable target token (the
-paper calls it \verb{[CLS]}) to each sample's feature sequence before the
-transformer. With embeddings \verb{E(x_i^\{(1)\}), ..., E(x_i^\{(n)\})} for the
-\code{n} predictors of sample \code{i}, the input sequence becomes
+Borrowing from BERT, SAINT prepends a learnable \verb{[cls]} token to each
+sample's feature sequence before the transformer. With embeddings
+\verb{E(x_i^\{(1)\}), ..., E(x_i^\{(n)\})} for the \code{n} predictors of sample \code{i}, the
+input sequence becomes
 
-\verb{[target, E(x_i^\{(1)\}), E(x_i^\{(2)\}), ..., E(x_i^\{(n)\})]}
+\verb{[[cls], E(x_i^\{(1)\}), E(x_i^\{(2)\}), ..., E(x_i^\{(n)\})]}
 
-giving \code{n + 1} tokens of dimension \code{num_embedding}. The target token has
+giving \code{n + 1} tokens of dimension \code{num_embedding}. The \verb{[cls]} token has
 no input value; it is a free parameter of the model that is trained
 alongside the rest of the network. Column attention lets every feature
-token attend to the target and vice versa, so the target slot accumulates
+token attend to the \verb{[cls]} token and vice versa, so its slot accumulates
 a contextual summary of the sample. When \code{attention_type} is \code{"row"} or
 \code{"both"}, inter-sample attention sees the full \code{n + 1} token sequence per
-sample, so the target slot also exchanges information across samples in
+sample, so the \verb{[cls]} slot also exchanges information across samples in
 the batch.
 
 After the transformer backbone, the head reads \emph{only} the final-layer
-embedding of the target token (the first position) and feeds it through
+embedding of the \verb{[cls]} token (the first position) and feeds it through
 the optional \code{hidden_units} MLP and the output layer. This is what the
 paper describes in Figure 1: "We take the contextual embeddings from
 SAINT and pass only the embedding correspond to the CLS token through an
 MLP to obtain the final prediction."
 
-With \code{target_token = FALSE}, no target token is added and the head
-instead consumes the concatenation of all \code{n} feature tokens. That
-option is provided because the SAINT reference Python implementation
-(\url{https://github.com/somepago/saint}) departs from the paper and uses
-flatten-pooling; it is kept available for compatibility with that code
-path and for users who want the original brulee behavior.
+The SAINT reference Python implementation does the same: it adds a constant
+categorical column whose embedding acts as the token and passes only that
+position to an MLP with a single hidden layer of 1000 ReLU units. The
+defaults for \code{hidden_units} and \code{hidden_activations} reproduce that head.
 }
 
 \subsection{Row Attention at Prediction Time}{
@@ -476,6 +461,8 @@ Somepalli, G., Goldblum, M., Schwarzschild, A., Bruss, C. B., &
 Goldstein, T. (2021). SAINT: Improved Neural Networks for Tabular Data
 via Row Attention and Contrastive Pre-Training. arXiv preprint
 arXiv:2106.01342.
+
+\url{https://github.com/somepago/saint}
 }
 \seealso{
 \code{\link[=predict.brulee_saint]{predict.brulee_saint()}}, \code{\link[=autoplot.brulee_saint]{autoplot.brulee_saint()}}
