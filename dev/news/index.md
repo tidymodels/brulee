@@ -2,6 +2,20 @@
 
 ## brulee (development version)
 
+### Breaking Changes
+
+- The `target_token` argument of
+  [`brulee_saint()`](https://brulee.tidymodels.org/dev/reference/brulee_saint.md)
+  was removed. The model now always prepends the learnable `[cls]` token
+  and passes only its embedding to the output head, as the SAINT paper
+  and its reference implementation do. Passing `target_token` is now an
+  error.
+
+- The default for `hidden_units` in
+  [`brulee_saint()`](https://brulee.tidymodels.org/dev/reference/brulee_saint.md)
+  changed from 5 to 1000, which matches the output head of the SAINT
+  reference implementation.
+
 ## brulee 1.3.0
 
 CRAN release: 2026-11-25

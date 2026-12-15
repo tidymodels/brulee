@@ -27,7 +27,7 @@ brulee_saint(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -43,7 +43,6 @@ brulee_saint(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 
@@ -60,7 +59,7 @@ brulee_saint(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -76,7 +75,6 @@ brulee_saint(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 
@@ -93,7 +91,7 @@ brulee_saint(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -109,7 +107,6 @@ brulee_saint(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 
@@ -126,7 +123,7 @@ brulee_saint(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 5,
+  hidden_units = 1000L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -142,7 +139,6 @@ brulee_saint(
   grad_norm_clip = 5,
   verbose = FALSE,
   device = NULL,
-  target_token = TRUE,
   ...
 )
 ```
@@ -242,9 +238,10 @@ brulee_saint(
 - hidden_units:
 
   An integer vector for the number of units in optional hidden layers
-  between the transformer backbone and the output head. When `NULL` (the
-  default), no hidden layers are added and the pooled transformer output
-  is projected directly to the output.
+  between the transformer backbone and the output head. The default is a
+  single layer of 1000 units, which matches the SAINT reference
+  implementation. When `NULL`, no hidden layers are added and the
+  `[cls]` token embedding is projected directly to the output.
 
 - hidden_activations:
 
@@ -336,17 +333,6 @@ brulee_saint(
   available, otherwise CPU. See
   [training_efficiency](https://brulee.tidymodels.org/dev/reference/training_efficiency.md).
 
-- target_token:
-
-  A logical value. When `TRUE` (the default), a learnable target token
-  (`[CLS]` in the SAINT paper) is prepended to each sample's feature
-  sequence and only its final-layer embedding is fed to the head. This
-  matches the architecture described in the SAINT paper (Section 3 and
-  Figure 1); see the **Target Token Pooling** section in **Details**.
-  When `FALSE`, the head instead consumes the concatenation of every
-  feature token, which matches the SAINT reference implementation at
-  <https://github.com/somepago/saint>.
-
 - formula:
 
   A formula specifying the outcome term(s) on the left-hand side, and
@@ -396,7 +382,7 @@ The SAINT architecture has three stages:
     per-feature embedding tables. Continuous features are passed through
     per-feature MLPs (1 -\> 100 -\> `num_embedding`). These initial
     embeddings are per-feature; there is a distinct embedding MLP for
-    each predictor. Also, see the "Target Token Pooling" section below.
+    each predictor. Also, see the "`[cls]` Token Pooling" section below.
 
 2.  **Transformer backbone**: A stack of `num_attn_blocks` transformer
     layers. Each layer contains multi-head self-attention followed by a
@@ -405,10 +391,9 @@ The SAINT architecture has three stages:
     attention (across features) and row attention (across samples within
     the batch).
 
-3.  **Output head**: Pools the transformer output (either the target
-    token's embedding or the flattened concatenation of all feature
-    embeddings, controlled by `target_token`) and projects it through
-    optional hidden layers to the output dimension.
+3.  **Output head**: Takes the `[cls]` token's embedding from the
+    transformer output and projects it through optional hidden layers to
+    the output dimension.
 
 There is a [`summary()`](https://rdrr.io/r/base/summary.html) methods
 that can provide details of the architecture for a specific model fit.
@@ -429,37 +414,36 @@ isn't supported.
 - **Both** (`"both"`): Alternates between column and row attention in
   each transformer block. This is the full SAINT model.
 
-### Target Token Pooling
+### `[cls]` Token Pooling
 
-Borrowing from BERT, SAINT prepends a learnable target token (the paper
-calls it `[CLS]`) to each sample's feature sequence before the
-transformer. With embeddings `E(x_i^{(1)}), ..., E(x_i^{(n)})` for the
-`n` predictors of sample `i`, the input sequence becomes
+Borrowing from BERT, SAINT prepends a learnable `[cls]` token to each
+sample's feature sequence before the transformer. With embeddings
+`E(x_i^{(1)}), ..., E(x_i^{(n)})` for the `n` predictors of sample `i`,
+the input sequence becomes
 
-`[target, E(x_i^{(1)}), E(x_i^{(2)}), ..., E(x_i^{(n)})]`
+`[[cls], E(x_i^{(1)}), E(x_i^{(2)}), ..., E(x_i^{(n)})]`
 
-giving `n + 1` tokens of dimension `num_embedding`. The target token has
-no input value; it is a free parameter of the model that is trained
+giving `n + 1` tokens of dimension `num_embedding`. The `[cls]` token
+has no input value; it is a free parameter of the model that is trained
 alongside the rest of the network. Column attention lets every feature
-token attend to the target and vice versa, so the target slot
+token attend to the `[cls]` token and vice versa, so its slot
 accumulates a contextual summary of the sample. When `attention_type` is
 `"row"` or `"both"`, inter-sample attention sees the full `n + 1` token
-sequence per sample, so the target slot also exchanges information
+sequence per sample, so the `[cls]` slot also exchanges information
 across samples in the batch.
 
 After the transformer backbone, the head reads *only* the final-layer
-embedding of the target token (the first position) and feeds it through
+embedding of the `[cls]` token (the first position) and feeds it through
 the optional `hidden_units` MLP and the output layer. This is what the
 paper describes in Figure 1: "We take the contextual embeddings from
 SAINT and pass only the embedding correspond to the CLS token through an
 MLP to obtain the final prediction."
 
-With `target_token = FALSE`, no target token is added and the head
-instead consumes the concatenation of all `n` feature tokens. That
-option is provided because the SAINT reference Python implementation
-(<https://github.com/somepago/saint>) departs from the paper and uses
-flatten-pooling; it is kept available for compatibility with that code
-path and for users who want the original brulee behavior.
+The SAINT reference Python implementation does the same: it adds a
+constant categorical column whose embedding acts as the token and passes
+only that position to an MLP with a single hidden layer of 1000 ReLU
+units. The defaults for `hidden_units` and `hidden_activations`
+reproduce that head.
 
 ### Row Attention at Prediction Time
 
@@ -509,6 +493,8 @@ Somepalli, G., Goldblum, M., Schwarzschild, A., Bruss, C. B., &
 Goldstein, T. (2021). SAINT: Improved Neural Networks for Tabular Data
 via Row Attention and Contrastive Pre-Training. arXiv preprint
 arXiv:2106.01342.
+
+<https://github.com/somepago/saint>
 
 ## See also
 
@@ -562,14 +548,14 @@ if (torch::torch_is_installed() && rlang::is_installed(pkgs)) {
 #> epoch: 03, learn rate: 0.01000, Loss (scaled): 0.291
 #> epoch: 04, learn rate: 0.01000, Loss (scaled): 0.301
 #> epoch: 05, learn rate: 0.01000, Loss (scaled): 0.315
-#> epoch: 06, learn rate: 0.01000, Loss (scaled): 0.296
-#> epoch: 07, learn rate: 0.01000, Loss (scaled): 0.304
+#> epoch: 06, learn rate: 0.01000, Loss (scaled): 0.294
+#> epoch: 07, learn rate: 0.01000, Loss (scaled): 0.305
 #> SAINT architecture
 #> inputs: 8 (0 categorical, 8 numeric) | output dim: 1
-#> attention: both | embedding dim: 3 | target token: TRUE
+#> attention: both | embedding dim: 3
 #> 
 #> Embedding layer
-#>   Target token (1 x 3)                         3 params
+#>   [cls] token (1 x 3)                          3 params
 #>   8 x MLP(1 -> 100 -> 3)                   4,024 params
 #> 
 #> Transformer backbone (4 blocks, column + row attention)
