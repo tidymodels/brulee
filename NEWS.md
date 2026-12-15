@@ -1,10 +1,13 @@
 # brulee (development version)
 
+* Fixed an off by 1 indexing error in `brulee_chronos()` (#149)
+
 ## Breaking Changes
 
 * The `target_token` argument of `brulee_saint()` was removed. The model now always prepends the learnable `[cls]` token and passes only its embedding to the output head, as the SAINT paper and its reference implementation do. Passing `target_token` is now an error.
 
 * The default for `hidden_units` in `brulee_saint()` changed from 5 to 1000, which matches the output head of the SAINT reference implementation.
+
 
 # brulee 1.3.0
 
