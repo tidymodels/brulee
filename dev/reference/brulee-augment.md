@@ -212,16 +212,16 @@ if (torch::torch_is_installed() && rlang::is_installed(c("recipes", "modeldata")
 #> # A tibble: 133 × 11
 #>    .pred_class .pred_Adelie .pred_Chinstrap .pred_Gentoo species island
 #>    <fct>              <dbl>           <dbl>        <dbl> <fct>   <fct> 
-#>  1 Adelie                 1        1.68e-30     1.24e-26 Adelie  Torge…
-#>  2 Adelie                 1        1.68e-30     1.24e-26 Adelie  Torge…
-#>  3 Adelie                 1        1.68e-30     1.24e-26 Adelie  Torge…
-#>  4 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
-#>  5 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
-#>  6 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
-#>  7 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
-#>  8 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
-#>  9 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
-#> 10 Adelie                 1        1.68e-30     1.24e-26 Adelie  Biscoe
+#>  1 Adelie             0.663           0.337     7.88e-11 Adelie  Torge…
+#>  2 Adelie             0.663           0.337     7.88e-11 Adelie  Torge…
+#>  3 Adelie             0.663           0.337     7.88e-11 Adelie  Torge…
+#>  4 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
+#>  5 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
+#>  6 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
+#>  7 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
+#>  8 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
+#>  9 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
+#> 10 Adelie             0.663           0.337     7.88e-11 Adelie  Biscoe
 #> # ℹ 123 more rows
 #> # ℹ 5 more variables: bill_length_mm <dbl>, bill_depth_mm <dbl>,
 #> #   flipper_length_mm <int>, body_mass_g <int>, sex <fct>

@@ -33,7 +33,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="brulee-development-version">brulee (development version)<a class="anchor" aria-label="anchor" href="#brulee-development-version"></a></h2>
-<div class="section level3">
+<ul><li>Fixed an off by 1 indexing error in <code><a href="../reference/brulee_chronos.html">brulee_chronos()</a></code> (<a href="https://github.com/tidymodels/brulee/issues/149" class="external-link">#149</a>)</li>
+</ul><div class="section level3">
 <h3 id="breaking-changes-development-version">Breaking Changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
 <ul><li><p>The <code>target_token</code> argument of <code><a href="../reference/brulee_saint.html">brulee_saint()</a></code> was removed. The model now always prepends the learnable <code>[cls]</code> token and passes only its embedding to the output head, as the SAINT paper and its reference implementation do. Passing <code>target_token</code> is now an error.</p></li>
 <li><p>The default for <code>hidden_units</code> in <code><a href="../reference/brulee_saint.html">brulee_saint()</a></code> changed from 5 to 1000, which matches the output head of the SAINT reference implementation.</p></li>

@@ -2,6 +2,10 @@
 
 ## brulee (development version)
 
+- Fixed an off by 1 indexing error in
+  [`brulee_chronos()`](https://brulee.tidymodels.org/dev/reference/brulee_chronos.md)
+  ([\#149](https://github.com/tidymodels/brulee/issues/149))
+
 ### Breaking Changes
 
 - The `target_token` argument of
