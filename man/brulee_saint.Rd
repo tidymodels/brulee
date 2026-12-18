@@ -25,7 +25,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -56,7 +56,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -87,7 +87,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -118,7 +118,7 @@ brulee_saint(x, ...)
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -203,9 +203,9 @@ own. This is only relevant when \code{attention_type} is \code{"row"} or
 
 \item{hidden_units}{An integer vector for the number of units in optional
 hidden layers between the transformer backbone and the output head.
-The default is a single layer of 1000 units, which matches the SAINT
-reference implementation. When \code{NULL}, no hidden layers are added and
-the \verb{[cls]} token embedding is projected directly to the output.}
+The default is a single layer of 5 units, although the SAINT reference
+implementation defaults to 1000L. When \code{NULL}, no hidden layers are added
+and the \verb{[cls]} token embedding is projected directly to the output.}
 
 \item{hidden_activations}{A character vector of activation functions for the
 hidden layers. Must be the same length as \code{hidden_units} or a single value

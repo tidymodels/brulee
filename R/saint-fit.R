@@ -32,9 +32,9 @@
 #'   `"both"`.
 #' @param hidden_units An integer vector for the number of units in optional
 #'   hidden layers between the transformer backbone and the output head.
-#'   The default is a single layer of 1000 units, which matches the SAINT
-#'   reference implementation. When `NULL`, no hidden layers are added and
-#'   the `[cls]` token embedding is projected directly to the output.
+#'   The default is a single layer of 5 units, although the SAINT reference
+#'   implementation defaults to 1000L. When `NULL`, no hidden layers are added
+#'   and the `[cls]` token embedding is projected directly to the output.
 #' @param hidden_activations A character vector of activation functions for the
 #'   hidden layers. Must be the same length as `hidden_units` or a single value
 #'   that will be recycled. See [brulee_activations()] for options.
@@ -252,7 +252,7 @@ brulee_saint.data.frame <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -319,7 +319,7 @@ brulee_saint.matrix <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -386,7 +386,7 @@ brulee_saint.formula <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
@@ -457,7 +457,7 @@ brulee_saint.recipe <- function(
   dropout_hidden = 0.1,
   dropout_last = 0,
   row_attention_on_predict = TRUE,
-  hidden_units = 1000L,
+  hidden_units = 5L,
   hidden_activations = "relu",
   penalty = 0.001,
   mixture = 0,
