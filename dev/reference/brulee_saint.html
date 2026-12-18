@@ -65,7 +65,7 @@ batch (row/inter-sample attention) to learn complex feature interactions.</p>
 <span>  dropout_hidden <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  dropout_last <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  row_attention_on_predict <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  hidden_units <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  hidden_units <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  hidden_activations <span class="op">=</span> <span class="st">"relu"</span>,</span>
 <span>  penalty <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  mixture <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -97,7 +97,7 @@ batch (row/inter-sample attention) to learn complex feature interactions.</p>
 <span>  dropout_hidden <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  dropout_last <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  row_attention_on_predict <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  hidden_units <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  hidden_units <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  hidden_activations <span class="op">=</span> <span class="st">"relu"</span>,</span>
 <span>  penalty <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  mixture <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -129,7 +129,7 @@ batch (row/inter-sample attention) to learn complex feature interactions.</p>
 <span>  dropout_hidden <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  dropout_last <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  row_attention_on_predict <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  hidden_units <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  hidden_units <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  hidden_activations <span class="op">=</span> <span class="st">"relu"</span>,</span>
 <span>  penalty <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  mixture <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -161,7 +161,7 @@ batch (row/inter-sample attention) to learn complex feature interactions.</p>
 <span>  dropout_hidden <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  dropout_last <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  row_attention_on_predict <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  hidden_units <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  hidden_units <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  hidden_activations <span class="op">=</span> <span class="st">"relu"</span>,</span>
 <span>  penalty <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  mixture <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -267,9 +267,9 @@ own. This is only relevant when <code>attention_type</code> is <code>"row"</code
 <dt id="arg-hidden-units">hidden_units<a class="anchor" aria-label="anchor" href="#arg-hidden-units"></a></dt>
 <dd><p>An integer vector for the number of units in optional
 hidden layers between the transformer backbone and the output head.
-The default is a single layer of 1000 units, which matches the SAINT
-reference implementation. When <code>NULL</code>, no hidden layers are added and
-the <code>[cls]</code> token embedding is projected directly to the output.</p></dd>
+The default is a single layer of 5 units, although the SAINT reference
+implementation defaults to 1000L. When <code>NULL</code>, no hidden layers are added
+and the <code>[cls]</code> token embedding is projected directly to the output.</p></dd>
 
 
 <dt id="arg-hidden-activations">hidden_activations<a class="anchor" aria-label="anchor" href="#arg-hidden-activations"></a></dt>
