@@ -1,5 +1,22 @@
 # Changelog
 
+## brulee 1.3.1
+
+CRAN release: 2026-12-18
+
+- Fixed an off by 1 indexing error in
+  [`brulee_chronos()`](https://brulee.tidymodels.org/reference/brulee_chronos.md)
+  ([\#149](https://github.com/tidymodels/brulee/issues/149))
+
+### Breaking Changes
+
+- The `target_token` argument of
+  [`brulee_saint()`](https://brulee.tidymodels.org/reference/brulee_saint.md)
+  was removed. The model now always prepends the learnable `[cls]` token
+  and passes only its embedding to the output head, as the SAINT paper
+  and its reference implementation do. Passing `target_token` is now an
+  error.
+
 ## brulee 1.3.0
 
 CRAN release: 2026-11-25
