@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">brulee</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,12 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="brulee-development-version">brulee (development version)<a class="anchor" aria-label="anchor" href="#brulee-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.1" id="brulee-131">brulee 1.3.1<a class="anchor" aria-label="anchor" href="#brulee-131"></a></h2><p class="text-muted">CRAN release: 2026-12-18</p>
 <ul><li>Fixed an off by 1 indexing error in <code><a href="../reference/brulee_chronos.html">brulee_chronos()</a></code> (<a href="https://github.com/tidymodels/brulee/issues/149" class="external-link">#149</a>)</li>
 </ul><div class="section level3">
-<h3 id="breaking-changes-development-version">Breaking Changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
+<h3 id="breaking-changes-1-3-1">Breaking Changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-3-1"></a></h3>
 <ul><li>The <code>target_token</code> argument of <code><a href="../reference/brulee_saint.html">brulee_saint()</a></code> was removed. The model now always prepends the learnable <code>[cls]</code> token and passes only its embedding to the output head, as the SAINT paper and its reference implementation do. Passing <code>target_token</code> is now an error.</li>
 </ul></div>
 </div>

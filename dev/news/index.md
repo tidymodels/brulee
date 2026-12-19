@@ -2,6 +2,10 @@
 
 ## brulee (development version)
 
+## brulee 1.3.1
+
+CRAN release: 2026-12-18
+
 - Fixed an off by 1 indexing error in
   [`brulee_chronos()`](https://brulee.tidymodels.org/dev/reference/brulee_chronos.md)
   ([\#149](https://github.com/tidymodels/brulee/issues/149))
