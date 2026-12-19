@@ -1,4 +1,4 @@
-# brulee (development version)
+# brulee 1.3.1
 
 * Fixed an off by 1 indexing error in `brulee_chronos()` (#149)
 
