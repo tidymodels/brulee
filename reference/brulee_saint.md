@@ -548,8 +548,8 @@ if (torch::torch_is_installed() && rlang::is_installed(pkgs)) {
 #> epoch: 03, learn rate: 0.01000, Loss (scaled): 0.291
 #> epoch: 04, learn rate: 0.01000, Loss (scaled): 0.301
 #> epoch: 05, learn rate: 0.01000, Loss (scaled): 0.315
-#> epoch: 06, learn rate: 0.01000, Loss (scaled): 0.296
-#> epoch: 07, learn rate: 0.01000, Loss (scaled): 0.304
+#> epoch: 06, learn rate: 0.01000, Loss (scaled): 0.295
+#> epoch: 07, learn rate: 0.01000, Loss (scaled): 0.305
 #> SAINT architecture
 #> inputs: 8 (0 categorical, 8 numeric) | output dim: 1
 #> attention: both | embedding dim: 3
